@@ -32,3 +32,5 @@ html{scroll-behavior:smooth}body{letter-spacing:-.008em}.container{width:min(120
 @media print{.topbar,.footer,.audit-form,.report-actions,.breadcrumbs,.tool-detail-hero,.tool-info,.related-section{display:none!important}.page-main{padding:0}.container{width:100%;max-width:none}.audit-report{gap:8px}.score-card,.report-section,.technical-card{break-inside:avoid;box-shadow:none}.report-header{box-shadow:none}.report-header p{color:#444}.score-grid{grid-template-columns:repeat(4,1fr)}body{background:#fff;color:#111}.report-section,.technical-card,.score-card{background:#fff}}
 
 .audit-run-actions{display:flex;gap:8px;flex-wrap:wrap}.audit-run-actions>*{min-height:42px}@media(max-width:640px){.audit-run-actions{width:100%}.audit-run-actions>*{flex:1}}
+
+.audit-report-link{color:var(--accent);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px;overflow-wrap:anywhere}.audit-report-link:hover{color:var(--text);text-decoration-thickness:2px}.audit-report-link svg{display:inline;vertical-align:middle;margin-left:3px}
