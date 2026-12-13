@@ -1,0 +1,5 @@
+import{NextRequest,NextResponse}from'next/server';import{createHook,getHook,clearHookEvents}from'@/lib/server/webhook-store';
+export const runtime='nodejs';
+export async function POST(){const{id,expiresAt}=createHook();return NextResponse.json({id,path:`/api/hooks/${id}`,expiresAt,expiresInSeconds:600},{headers:{'Cache-Control':'no-store'}});}
+export async function GET(req:NextRequest){const id=req.nextUrl.searchParams.get('id')??'';if(!/^[a-f0-9]{48}$/.test(id))return NextResponse.json({error:'Invalid session id.'},{status:400});const session=getHook(id);if(!session)return NextResponse.json({error:'This temporary endpoint expired.'},{status:410});return NextResponse.json({expiresAt:session.expiresAt,events:session.events},{headers:{'Cache-Control':'no-store'}});}
+export async function DELETE(req:NextRequest){const id=req.nextUrl.searchParams.get('id')??'';if(!/^[a-f0-9]{48}$/.test(id)||!clearHookEvents(id))return NextResponse.json({error:'This temporary endpoint is unavailable.'},{status:410});return NextResponse.json({cleared:true});}

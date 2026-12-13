@@ -1,0 +1,2 @@
+import Link from 'next/link';
+export default function NotFound(){return <main className="page-main"><div className="container"><div className="panel"><div className="eyebrow">404 · NOT FOUND</div><h1>That page isn't in the toolbox.</h1><p className="notice">The link may be old, or the tool name may have changed.</p><Link className="button" href="/tools">Browse developer tools</Link></div></div></main>}
