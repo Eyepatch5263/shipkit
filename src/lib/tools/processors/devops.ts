@@ -12,9 +12,46 @@ const ignoreRules: Record<string,string> = {
   docker: '*.log\n',
 };
 export function generateDockerfile(preset: string) {
-  if (preset === 'python') return '# Review the Python version and dependency installation for your project.\nFROM python:3.12-slim\nWORKDIR /app\nENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1\nCOPY requirements.txt ./\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nEXPOSE 8000\nCMD ["python", "-m", "http.server", "8000"]\n';
-  if (preset === 'static') return '# Build your site before copying the output directory.\nFROM nginx:alpine\nCOPY ./dist /usr/share/nginx/html\nEXPOSE 80\n';
-  return '# Build/test in CI and use a non-root user for production hardening.\nFROM node:22-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci --omit=dev\nCOPY . .\nENV NODE_ENV=production\nEXPOSE 3000\nUSER node\nCMD ["npm", "start"]\n';
+  const selected = preset.trim().toLowerCase();
+  if (selected === 'python' || selected === 'python production') return `# Add a .dockerignore that excludes .git, virtual environments, and .env files.
+# Expects requirements.txt and an app.py entry point; adjust CMD for your framework.
+FROM python:3.12-slim
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 \\
+    PYTHONUNBUFFERED=1 \\
+    PORT=8000
+RUN addgroup --system app && adduser --system --ingroup app app
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+COPY --chown=app:app . .
+USER app
+EXPOSE 8000
+CMD ["python", "app.py"]
+`;
+  if (selected === 'static' || selected === 'static site') return `# Build your site first; this preset expects its output in ./dist.
+# Add a .dockerignore to exclude .git, node_modules, and .env files.
+FROM nginx:alpine
+COPY ./dist/ /usr/share/nginx/html/
+EXPOSE 80
+`;
+  if (selected === 'node' || selected === 'node.js production') return `# Expects package-lock.json plus npm run build and npm start scripts.
+# Add a .dockerignore that excludes .git, node_modules, and all .env files.
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build && npm prune --omit=dev
+
+FROM node:22-alpine AS runtime
+WORKDIR /app
+ENV NODE_ENV=production PORT=3000
+COPY --from=build --chown=node:node /app/ ./
+USER node
+EXPOSE 3000
+CMD ["npm", "start"]
+`;
+  throw new Error('Choose a supported preset: node, python, or static.');
 }
 export function generateCompose(servicesText: string, portText: string) {
   const selected=servicesText.split(',').map((s)=>s.trim().toLowerCase()).filter(Boolean);
