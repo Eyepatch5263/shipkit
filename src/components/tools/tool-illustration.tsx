@@ -4,6 +4,12 @@ type VisualKind = 'data' | 'encode' | 'developer' | 'website' | 'api' | 'devops'
 type ToolVisual = { kind: VisualKind; label: string; glyph: string; result: string };
 
 const visuals: Record<ToolId, ToolVisual> = {
+  'json-studio': { kind: 'data', label: 'JSON WORKSPACE', glyph: '{ }', result: 'Format · validate · convert' },
+  'encoding-studio': { kind: 'encode', label: 'ENCODING WORKSPACE', glyph: '%', result: 'Text transformations' },
+  'date-time-toolkit': { kind: 'developer', label: 'DATE & SCHEDULE', glyph: 'T', result: 'Timestamps · cron' },
+  'website-audit-studio': { kind: 'website', label: 'WEBSITE AUDIT', glyph: '↗', result: 'Lighthouse + technical checks' },
+  'docker-toolkit': { kind: 'devops', label: 'DOCKER WORKSPACE', glyph: '▤', result: 'Dockerfile · Compose' },
+  'seo-generator': { kind: 'website', label: 'SEO GENERATOR', glyph: 'SEO', result: 'Robots · sitemap · metadata' },
   'json-formatter': { kind: 'data', label: 'STRUCTURE', glyph: '{ }', result: 'Readable JSON' },
   'json-validator': { kind: 'data', label: 'VALIDATION', glyph: '✓', result: 'Syntax verified' },
   'json-minifier': { kind: 'data', label: 'COMPACT', glyph: '[]', result: 'Whitespace removed' },

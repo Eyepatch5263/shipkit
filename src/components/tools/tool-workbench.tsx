@@ -8,6 +8,8 @@ import { Copy, Download, RotateCcw, Play, RefreshCw } from 'lucide-react';
 import type { ToolDefinition, ToolField, ToolValues } from '@/lib/tools/types';
 import { fieldsForTool, defaultsFor } from '@/lib/tools/forms';
 import { executeTool } from '@/lib/tools/execute';
+import { WebsiteAuditStudio } from '@/components/tools/website-audit-studio';
+import { StudioWorkbench } from '@/components/tools/studio-workbench';
 
 type WebhookEvent = {
   id: string;
@@ -33,6 +35,12 @@ function Field({ spec, value, onChange }: { spec: ToolField; value: string | boo
 }
 
 export function ToolWorkbench({ tool }: { tool: ToolDefinition }) {
+  if (tool.id === 'website-audit-studio') return <WebsiteAuditStudio />;
+  if (tool.id === 'json-studio' || tool.id === 'encoding-studio' || tool.id === 'date-time-toolkit' || tool.id === 'docker-toolkit' || tool.id === 'seo-generator') return <StudioWorkbench tool={tool} />;
+  return <SingleToolWorkbench tool={tool} />;
+}
+
+function SingleToolWorkbench({ tool }: { tool: ToolDefinition }) {
   const fields = useMemo(() => fieldsForTool(tool.id), [tool.id]);
   const [values, setValues] = useState<ToolValues>(() => defaultsFor(fields));
   const [result, setResult] = useState('');

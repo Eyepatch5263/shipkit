@@ -1,8 +1,10 @@
-export type CategoryId = 'json-data' | 'encoding-security' | 'developer-utilities' | 'website-seo' | 'api-backend' | 'devops-deployment';
+export type CategoryId = 'website-audit' | 'developer-essentials' | 'api-toolkit' | 'devops-toolkit' | 'generators-preview';
 
 export type ProcessingMode = 'browser' | 'network' | 'mixed' | 'ephemeral';
 
+/** Includes legacy IDs so their existing processor implementations stay typed while routes redirect to canonical studios. */
 export type ToolId =
+  | 'json-studio' | 'encoding-studio' | 'date-time-toolkit' | 'website-audit-studio' | 'docker-toolkit' | 'seo-generator'
   | 'json-formatter' | 'json-validator' | 'json-minifier' | 'json-to-yaml' | 'yaml-to-json' | 'csv-to-json'
   | 'base64-encoder-decoder' | 'url-encoder-decoder' | 'jwt-decoder' | 'hash-generator' | 'uuid-generator' | 'html-entity-encoder-decoder'
   | 'regex-tester' | 'cron-expression-parser' | 'timestamp-converter' | 'unix-time-converter' | 'color-converter' | 'text-diff-checker' | 'markdown-previewer'
