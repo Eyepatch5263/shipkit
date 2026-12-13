@@ -5,4 +5,4 @@
 - https://ui.wensity.com/components — Reference for source-owned React/Tailwind components, code diffs, tabs and light motion. ShipKit uses restrained transitions only, not glass/WebGL/showcase effects.
 - https://reactbits.dev/ — Reference for optional component patterns and micro-interactions. The product favors keyboard accessibility, low JS weight and reduced-motion behavior over attention-grabbing animations.
 
-Implementation choice: no decorative image assets are required for this developer toolbox. The interface is built from semantic components, Lucide icons, typography, borders and a small custom route-arrow brand mark.
+Implementation choice: follow Ranky's feature-led use of explanatory visuals, but interpret it as original, compact product diagrams instead of cartoon art. ShipKit draws tool-specific SVG scenes in `src/components/tools/tool-illustration.tsx`; these show recognizable inputs, transformations and outputs, are driven by typed tool IDs, and adapt to light/dark theme tokens. No found stock art or copied Ranky assets are used.

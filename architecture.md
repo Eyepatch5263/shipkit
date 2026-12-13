@@ -8,7 +8,7 @@ ShipKit is a browser-first developer toolbox. The app is organized so adding a t
 
 - Next.js App Router with TypeScript strict mode; Server Components for page content and metadata, Client Components only for search and interactive workspaces.
 - `src/lib/tools/registry.ts` owns strongly typed tool metadata, categories, related IDs, popularity and SEO content.
-- `src/lib/tools/processors/` holds independent, pure domain processors (JSON/data, encoding/security, developer utilities, web inspection, API/backend, DevOps). `src/components/tools/` holds interactive tool-specific controls and shared workspace primitives. Adding a tool must not require editing a giant component.
+- `src/lib/tools/processors/` holds independent, pure domain processors (JSON/data, encoding/security, developer utilities, web inspection, API/backend, DevOps). `src/components/tools/` holds interactive tool-specific controls, shared workspace primitives, and the semantic SVG illustration system. Adding a tool must not require editing a giant component.
 - `src/app/tools/[slug]` and `src/app/categories/[slug]` derive content from the registry and render useful crawlable text at request time.
 - Browser-side tools run locally and never transmit input to analytics. Small, isolated server routes handle tightly constrained public DNS/HTTPS inspection, certificate inspection, and the deliberately ephemeral webhook receiver. There is no database; webhook capture is process-local, expires quickly, and is explicitly labelled best-effort in previews/deployments.
 - Shared validation and SSRF controls live in `src/lib/server/`; routes return safe structured errors, cap response bytes/time, limit redirects and revalidate each destination. No unrestricted URL proxy.
@@ -17,13 +17,13 @@ ShipKit is a browser-first developer toolbox. The app is organized so adding a t
 ## Design direction
 
 ### Design Movement
-A technical editorial toolbox: Ranky's outcome-first clarity and sharp typographic hierarchy meet Interface Lineage's pattern naming, curated explanations, and humane interaction vocabulary. This is a reference-inspired system, not a copy of either product.
+A technical editorial toolbox: Ranky's outcome-first clarity, illustrated feature stories and sharp typographic hierarchy meet Interface Lineage's pattern naming, curated explanations, and humane interaction vocabulary. This is a reference-inspired system, not a copy of either product.
 
 ### Core Principles
 1. Make discovery immediate: search and popular tools are the first useful actions.
-2. Make every tool legible: explain what it does, where processing happens, and what happened to the input.
-3. Treat developer attention as scarce: dense enough to be useful, calm enough to scan.
-4. Use motion as feedback, never as spectacle; honor reduced-motion preferences.
+2. Give every tool a purpose-drawn vector scene that explains its input, transformation, or output without mascots or generic stock art.
+3. Make every tool legible: explain what it does, where processing happens, and what happened to the input.
+4. Treat developer attention as scarce: dense enough to be useful, calm enough to scan; use motion as feedback and honor reduced-motion preferences.
 
 ### Color Philosophy
 Warm near-white surfaces and ink-like text form the quiet workbench. One ownable signal color—ShipKit cobalt/blue—marks active controls and focus; mint/green is reserved for successful local processing, and amber/red communicate warnings and errors. Dark mode uses deep charcoal rather than pure black.
@@ -43,7 +43,7 @@ Search supports keyboard navigation and Cmd/Ctrl+K. Tool actions are reversible,
 Use short 120–200ms opacity/transform transitions for focus, result entry, menus, and mobile navigation. Avoid scroll hijacking, cursor trails, perpetual animation, and heavy WebGL. Respect `prefers-reduced-motion` by removing nonessential transitions.
 
 ### Typography System
-A high-legibility system sans stack for headings and body; a system monospace stack for code, keyboard shortcuts, labels, and output. Use large but restrained display text, compact labels, and generous line-height in help copy; do not ship remote fonts.
+A high-legibility system sans stack for headings and body; a system monospace stack for code, keyboard shortcuts, labels, and output. Use large but restrained display text, compact labels, and generous line-height in help copy; do not ship remote fonts. Original SVG diagrams use shared palette tokens and interface-like geometry, adapting through CSS variables in both persisted themes.
 
 ### Brand Essence
 ShipKit is the practical, privacy-first utility shelf for developers who want to build and ship without signing up or handing their code to another service. Personality: capable, direct, considerate.
