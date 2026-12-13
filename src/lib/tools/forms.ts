@@ -37,7 +37,7 @@ export function fieldsForTool(id:ToolId):readonly ToolField[]{
   case 'docker-compose-generator':return [field('services','Services (comma-separated)','app, postgres','text','Supported: app, postgres, redis, nginx. An app plus Postgres uses a required password variable, not a generated secret.'),field('port','Application host port','3000','number','Maps this host port to the app container port 3000.')];
   case 'gitignore-generator':return [area('stack','Languages and frameworks (one per line)','node\nnext\nmacos',6,'Supported: node, next, typescript, vite, react, python, django, java, dotnet, go, rust, php, macos, windows, vscode, jetbrains, docker. Common aliases include node.js, next.js, ts, c# and golang.')];
   case 'env-formatter':return [area('input','Environment variables','APP_NAME=ShipKit\nNODE_ENV=production',8,'Supports KEY=value, optional export prefixes, quoted values and full-line or trailing comments. Duplicate keys and unclosed quotes are reported. Values stay in this browser.'),select('format','Output format',['env','export','json','yaml'])];
-  case 'nginx-config-generator':return [select('mode','Configuration type',['proxy','static']),field('domain','Server name','example.com'),field('upstream','Upstream address','127.0.0.1:3000')];
+  case 'nginx-config-generator':return [select('mode','Configuration type',['proxy','static']),field('domain','Server name','example.com','text','Use a hostname, localhost or *.example.com; Nginx directives and spaces are rejected.'),field('upstream','Upstream address','app:3000','text','Reverse-proxy mode accepts a hostname or IPv4 address and a port from 1 to 65535.')];
   default:return [input];
  }
 }

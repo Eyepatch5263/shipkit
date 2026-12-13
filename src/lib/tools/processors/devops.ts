@@ -129,10 +129,47 @@ export function formatEnvironment(source: string, format: string) {
 }
 export function generateNginx(mode: string, domain: string, upstream: string) {
   const host=domain.trim()||'example.com';
-  if(/[\s;{}]/.test(host)) throw new Error('Enter a plain hostname without spaces or Nginx directives.');
-  if(mode==='static') return `# Review paths, cache headers and security policy before production.\nserver {\n    listen 80;\n    server_name ${host};\n    root /usr/share/nginx/html;\n    index index.html;\n    location / { try_files $uri $uri/ /index.html; }\n}`;
-  const target=upstream.trim()||'127.0.0.1:3000'; if(!/^[A-Za-z0-9.-]+:\d{1,5}$/.test(target)) throw new Error('Upstream must look like 127.0.0.1:3000.');
-  return `# Review TLS, timeouts, forwarded headers and upstream trust before production.\nserver {\n    listen 80;\n    server_name ${host};\n    location / {\n        proxy_pass http://${target};\n        proxy_http_version 1.1;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n        proxy_set_header X-Forwarded-Proto $scheme;\n    }\n}`;
+  if(!['proxy','static'].includes(mode)) throw new Error('Choose either a reverse proxy or static-site configuration.');
+  const hasWildcard=host.startsWith('*.');
+  const wildcard=hasWildcard?host.slice(2):host;
+  const validHost=host==='_'&& !hasWildcard || ((!host.includes('*')||hasWildcard)&&wildcard.length<=253&&wildcard.split('.').every((label)=>/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(label)));
+  if(!validHost) throw new Error('Enter a valid hostname such as example.com, localhost, or *.example.com.');
+  if(mode==='static') return `# Starter for an existing static build; verify root and SPA fallback paths.
+# Add TLS, security headers and a deliberate cache policy before production.
+server {
+    listen 80;
+    server_name ${host};
+    server_tokens off;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}`;
+  const target=upstream.trim()||'127.0.0.1:3000';
+  const match=/^([A-Za-z0-9.-]+):(\d{1,5})$/.exec(target);
+  const validTarget=match&&match[1]!.split('.').every((label)=>/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(label))&&Number(match[2])>=1&&Number(match[2])<=65535;
+  if(!validTarget) throw new Error('Upstream must be a hostname or IPv4 address plus a port from 1 to 65535, such as app:3000.');
+  return `# Starter reverse proxy. Add TLS and confirm the upstream is trusted before production.
+server {
+    listen 80;
+    server_name ${host};
+    server_tokens off;
+    client_max_body_size 10m;
+
+    location / {
+        proxy_pass http://${target};
+        proxy_http_version 1.1;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 60s;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}`;
 }
 export function devopsOperation(id: string, v: ToolValues) {
   switch(id){
