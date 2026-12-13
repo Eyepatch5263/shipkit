@@ -32,7 +32,7 @@ export function fieldsForTool(id:ToolId):readonly ToolField[]{
   case 'http-request-builder':return [select('method','Method',['GET','POST','PUT','PATCH','DELETE']),field('url','Request URL','https://api.example.com/v1/items'),area('headers','Headers (JSON object)','{\n  "Accept": "application/json"\n}',4),area('query','Query parameters (JSON object)','{}',3),area('body','JSON body','{\n  "name": "ShipKit"\n}',5)];
   case 'curl-converter':return [area('input','cURL command',"curl 'https://api.example.com/items' -H 'Accept: application/json'",8)];
   case 'webhook-tester':return [];
-  case 'json-schema-validator':return [area('schema','JSON Schema','{\n  "type": "object",\n  "required": ["name"],\n  "properties": { "name": { "type": "string" } }\n}',8),area('input','JSON document','{\n  "name": "ShipKit"\n}',6)];
+  case 'json-schema-validator':return [area('schema','JSON Schema (Draft-07)','{\n  "$schema": "http://json-schema.org/draft-07/schema#",\n  "type": "object",\n  "required": ["name"],\n  "properties": { "name": { "type": "string" } },\n  "additionalProperties": false\n}',9,'Draft-07 is validated locally. External $ref URLs are not fetched.'),area('input','JSON document','{\n  "name": "ShipKit"\n}',6,'Paste any valid JSON value to check against the schema.')];
   case 'dockerfile-generator':return [select('preset','Application preset',['Node.js production','Python production','Static site'])];
   case 'docker-compose-generator':return [field('services','Services (comma-separated)','app, postgres'),field('port','Application host port','3000','number')];
   case 'gitignore-generator':return [area('stack','Languages and frameworks (one per line)','node\nnext\nmacos',5)];
