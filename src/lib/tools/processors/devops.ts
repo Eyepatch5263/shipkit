@@ -54,17 +54,32 @@ CMD ["npm", "start"]
   throw new Error('Choose a supported preset: node, python, or static.');
 }
 export function generateCompose(servicesText: string, portText: string) {
-  const selected=servicesText.split(',').map((s)=>s.trim().toLowerCase()).filter(Boolean);
-  const services: Record<string,unknown>={}; const port=Number(portText||3000);
-  for(const name of selected){
-    if(name==='app') services.app={build:'.',ports:[`${Number.isInteger(port)&&port>0&&port<65536?port:3000}:3000`],env_file:['.env'],depends_on:selected.includes('postgres')?['postgres']:undefined};
-    if(name==='postgres') services.postgres={image:'postgres:16-alpine',environment:{POSTGRES_DB:'app',POSTGRES_USER:'app',POSTGRES_PASSWORD:'${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}'},volumes:['postgres_data:/var/lib/postgresql/data'],healthcheck:{test:['CMD-SHELL','pg_isready -U app -d app'],interval:'5s',timeout:'3s',retries:10}};
-    if(name==='redis') services.redis={image:'redis:7-alpine',command:['redis-server','--appendonly','yes'],volumes:['redis_data:/data']};
-    if(name==='nginx') services.nginx={image:'nginx:alpine',ports:['8080:80'],volumes:['./nginx.conf:/etc/nginx/conf.d/default.conf:ro'],depends_on:selected.includes('app')?['app']:undefined};
+  const selected=[...new Set(servicesText.split(',').map((service)=>service.trim().toLowerCase()).filter(Boolean))];
+  const supported=new Set(['app','postgres','redis','nginx']);
+  if(!selected.length) throw new Error('Choose at least one service: app, postgres, redis, or nginx.');
+  const unsupported=selected.filter((service)=>!supported.has(service));
+  if(unsupported.length) throw new Error(`Unsupported service(s): ${unsupported.join(', ')}. Choose app, postgres, redis, or nginx.`);
+  const port=Number(portText);
+  if(!Number.isInteger(port)||port<1||port>65535) throw new Error('Application host port must be a whole number from 1 to 65535.');
+
+  const services: Record<string,unknown>={};
+  if(selected.includes('app')) {
+    const environment: Record<string,string>={};
+    const dependsOn: Record<string,unknown>={};
+    if(selected.includes('postgres')) {
+      environment.DATABASE_URL='postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-app}';
+      dependsOn.postgres={condition:'service_healthy'};
+    }
+    if(selected.includes('redis')) environment.REDIS_URL='redis://redis:6379';
+    services.app={build:'.',init:true,ports:[`${port}:3000`],environment:Object.keys(environment).length?environment:undefined,depends_on:Object.keys(dependsOn).length?dependsOn:undefined};
   }
-  if(!Object.keys(services).length) throw new Error('Choose at least one supported service: app, postgres, redis, nginx.');
+  if(selected.includes('postgres')) services.postgres={image:'postgres:16-alpine',environment:{POSTGRES_DB:'${POSTGRES_DB:-app}',POSTGRES_USER:'${POSTGRES_USER:-app}',POSTGRES_PASSWORD:'${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}'},volumes:['postgres_data:/var/lib/postgresql/data'],healthcheck:{test:['CMD-SHELL','pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"'],interval:'5s',timeout:'3s',retries:10,start_period:'10s'}};
+  if(selected.includes('redis')) services.redis={image:'redis:7-alpine',command:['redis-server','--appendonly','yes'],volumes:['redis_data:/data'],healthcheck:{test:['CMD','redis-cli','ping'],interval:'5s',timeout:'3s',retries:10}};
+  if(selected.includes('nginx')) services.nginx={image:'nginx:alpine',ports:['8080:80'],volumes:['./nginx.conf:/etc/nginx/conf.d/default.conf:ro'],depends_on:selected.includes('app')?['app']:undefined};
+
   const doc: Record<string,unknown>={services}; const volumes: Record<string,unknown>={};
-  if(selected.includes('postgres')) volumes.postgres_data={}; if(selected.includes('redis')) volumes.redis_data={};
+  if(selected.includes('postgres')) volumes.postgres_data={};
+  if(selected.includes('redis')) volumes.redis_data={};
   if(Object.keys(volumes).length) doc.volumes=volumes;
   return YAML.stringify(doc);
 }
